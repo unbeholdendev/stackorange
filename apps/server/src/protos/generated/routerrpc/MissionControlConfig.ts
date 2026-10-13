@@ -40,5 +40,5 @@ export interface MissionControlConfig__Output {
   'model': (_routerrpc_MissionControlConfig_ProbabilityModel__Output);
   'apriori'?: (_routerrpc_AprioriParameters__Output | null);
   'bimodal'?: (_routerrpc_BimodalParameters__Output | null);
-  'EstimatorConfig': "apriori"|"bimodal";
+  'EstimatorConfig'?: "apriori"|"bimodal";
 }

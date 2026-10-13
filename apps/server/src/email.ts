@@ -1,6 +1,6 @@
-import type { Claims } from "@repo/database";
 import nodemailer from "nodemailer";
 import type { MailOptions } from "nodemailer/lib/sendmail-transport";
+import type { Claim } from "./db";
 
 const transporter = nodemailer.createTransport({
 	host: process.env.SMTP_HOST,
@@ -12,7 +12,7 @@ const transporter = nodemailer.createTransport({
 	},
 });
 
-const sendEmail = async (claim: Claims) => {
+const sendEmail = async (claim: Claim) => {
 	const emailParams: MailOptions = {
 		from: `"Stack Orange" <orange-pill@mail.stackorange.com>`,
 		to: claim.receiver,

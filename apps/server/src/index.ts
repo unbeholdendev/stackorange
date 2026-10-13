@@ -1,5 +1,3 @@
-import "dotenv/config";
-
 import { createExpressMiddleware } from "@trpc/server/adapters/express";
 import cors from "cors";
 import express from "express";
@@ -12,22 +10,21 @@ import { router as withdrawRouter } from "./withdrawRouter";
 
 (async () => {
 	const isProd = process.env.NODE_ENV === "production";
-	const plausibleUrl = "https://plausible.stackorange.com";
 
 	const app = express();
 
 	app.use(express.json());
 
-	app.set("trust proxy", 2); // todo: should be stricter?
+	app.set("trust proxy", 1);
 
 	app.use(
 		helmet({
 			contentSecurityPolicy: {
 				directives: {
 					scriptSrc: isProd
-						? ["'self'", "'unsafe-inline'", plausibleUrl] // astro needs 'unsafe-inline'
+						? ["'self'", "'unsafe-inline'"] // astro needs 'unsafe-inline'
 						: ["'self'", "'unsafe-eval'", "'unsafe-inline'"],
-					connectSrc: ["'self'", "https://api.coingecko.com", plausibleUrl],
+					connectSrc: ["'self'", "https://api.coingecko.com"],
 				},
 			},
 		}),
@@ -62,10 +59,10 @@ import { router as withdrawRouter } from "./withdrawRouter";
 	if (isProd) {
 		const { handler: webHandler } = await import(
 			// @ts-expect-error
-			"../dist-web/server/entry.mjs"
+			"../../web/dist/server/entry.mjs"
 		);
 
-		app.use("/", express.static("dist-web/client/"));
+		app.use("/", express.static("../web/dist/client/"));
 		app.use(webHandler);
 	}
 

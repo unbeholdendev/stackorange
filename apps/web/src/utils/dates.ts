@@ -1,4 +1,4 @@
-export const getTimeAgo = (date: string) => {
+export const getTimeAgo = (date: number) => {
 	const diffInSeconds = Math.floor((Date.now() - new Date(date).getTime()) / 1000);
 
 	const intervals = [

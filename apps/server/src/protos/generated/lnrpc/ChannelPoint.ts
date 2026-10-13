@@ -12,5 +12,5 @@ export interface ChannelPoint__Output {
   'fundingTxidBytes'?: (Buffer);
   'fundingTxidStr'?: (string);
   'outputIndex': (number);
-  'fundingTxid': "fundingTxidBytes"|"fundingTxidStr";
+  'fundingTxid'?: "fundingTxidBytes"|"fundingTxidStr";
 }

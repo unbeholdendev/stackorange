@@ -58,5 +58,5 @@ export interface HtlcEvent__Output {
   'linkFailEvent'?: (_routerrpc_LinkFailEvent__Output | null);
   'subscribedEvent'?: (_routerrpc_SubscribedEvent__Output | null);
   'finalHtlcEvent'?: (_routerrpc_FinalHtlcEvent__Output | null);
-  'event': "forwardEvent"|"forwardFailEvent"|"settleEvent"|"linkFailEvent"|"subscribedEvent"|"finalHtlcEvent";
+  'event'?: "forwardEvent"|"forwardFailEvent"|"settleEvent"|"linkFailEvent"|"subscribedEvent"|"finalHtlcEvent";
 }

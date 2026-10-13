@@ -9,14 +9,18 @@ const Circle = ({
 	stepNumber,
 	isActive,
 	isPast,
-}: { stepNumber: number; isActive: boolean; isPast: boolean }) => (
+}: {
+	stepNumber: number;
+	isActive: boolean;
+	isPast: boolean;
+}) => (
 	<div
 		className={"mr-2 flex h-10 w-10 items-center justify-center rounded-full border-2 font-bold".concat(
 			isActive
-				? " border-orange bg-orange"
+				? "border-orange bg-orange"
 				: isPast
-					? " border-orange bg-white text-orange"
-					: " border-white-muted bg-white text-white-muted",
+					? "border-orange bg-white text-orange"
+					: "border-white-muted bg-white text-white-muted",
 		)}
 	>
 		{isPast ? <Check size={18} /> : stepNumber}
@@ -24,7 +28,7 @@ const Circle = ({
 );
 
 const Line = ({ isPast }: { isPast: boolean }) => (
-	<div className={"mr-2 h-0.5 w-12".concat(isPast ? " bg-orange" : " bg-white-muted")} />
+	<div className={"mr-2 h-0.5 w-12".concat(isPast ? "bg-orange" : "bg-white-muted")} />
 );
 
 export const Steps = ({ currentStep, totalSteps = 3 }: Props) => {

@@ -12,5 +12,5 @@ export interface FundingShim {
 export interface FundingShim__Output {
   'chanPointShim'?: (_lnrpc_ChanPointShim__Output | null);
   'psbtShim'?: (_lnrpc_PsbtShim__Output | null);
-  'shim': "chanPointShim"|"psbtShim";
+  'shim'?: "chanPointShim"|"psbtShim";
 }

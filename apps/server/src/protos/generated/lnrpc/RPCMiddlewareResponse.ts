@@ -15,5 +15,5 @@ export interface RPCMiddlewareResponse__Output {
   'refMsgId': (string);
   'register'?: (_lnrpc_MiddlewareRegistration__Output | null);
   'feedback'?: (_lnrpc_InterceptFeedback__Output | null);
-  'middlewareMessage': "register"|"feedback";
+  'middlewareMessage'?: "register"|"feedback";
 }

@@ -1,4 +1,4 @@
-import { ROUTING_FEE_PERCENT, getRoutingFee } from "@repo/shared";
+import { getRoutingFee, ROUTING_FEE_PERCENT } from "@repo/shared";
 import { useSubscription } from "@trpc/tanstack-react-query";
 import { PaymentInfo } from "../components/PaymentInfo";
 import { PaymentWait } from "../components/PaymentWait";

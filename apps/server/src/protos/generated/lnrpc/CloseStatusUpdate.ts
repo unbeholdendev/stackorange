@@ -15,5 +15,5 @@ export interface CloseStatusUpdate__Output {
   'closePending'?: (_lnrpc_PendingUpdate__Output | null);
   'chanClose'?: (_lnrpc_ChannelCloseUpdate__Output | null);
   'closeInstant'?: (_lnrpc_InstantUpdate__Output | null);
-  'update': "closePending"|"chanClose"|"closeInstant";
+  'update'?: "closePending"|"chanClose"|"closeInstant";
 }

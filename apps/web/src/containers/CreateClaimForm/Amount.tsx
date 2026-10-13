@@ -1,4 +1,4 @@
-import { ROUTING_FEE_PERCENT, getRoutingFee } from "@repo/shared";
+import { getRoutingFee, ROUTING_FEE_PERCENT } from "@repo/shared";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { type Dispatch, type SetStateAction, useEffect } from "react";
 import { type SubmitHandler, useFormContext } from "react-hook-form";
@@ -132,7 +132,7 @@ export const Amount = ({ setStep, onSubmit }: Props) => {
 					variant="secondary"
 					onClick={() => setStep((step) => step - 1)}
 				>
-					<span className="group-hover:-translate-x-1 mr-2 transition-transform">
+					<span className="mr-2 transition-transform group-hover:-translate-x-1">
 						<ArrowLeft size={18} className="mt-1" />
 					</span>
 					<span>Back</span>

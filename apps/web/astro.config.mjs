@@ -7,7 +7,7 @@ import { nodePolyfills } from "vite-plugin-node-polyfills";
 export default defineConfig({
 	integrations: [react()],
 	vite: {
-		plugins: [nodePolyfills({ include: ["buffer"] }), tailwindcss()],
+		plugins: [nodePolyfills({ include: ["buffer"], globals: { process: false } }), tailwindcss()],
 	},
 	adapter: node({
 		mode: "middleware",

@@ -16,7 +16,7 @@ export interface BlindedPathConfig__Output {
   'numHops'?: (number);
   'maxNumPaths'?: (number);
   'nodeOmissionList': (Buffer)[];
-  '_minNumRealHops': "minNumRealHops";
-  '_numHops': "numHops";
-  '_maxNumPaths': "maxNumPaths";
+  '_minNumRealHops'?: "minNumRealHops";
+  '_numHops'?: "numHops";
+  '_maxNumPaths'?: "maxNumPaths";
 }

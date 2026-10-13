@@ -13,5 +13,5 @@ export interface FeeLimit__Output {
   'fixed'?: (string);
   'percent'?: (string);
   'fixedMsat'?: (string);
-  'limit': "fixed"|"fixedMsat"|"percent";
+  'limit'?: "fixed"|"fixedMsat"|"percent";
 }

@@ -31,5 +31,5 @@ export interface PolicyUpdateRequest__Output {
   'feeRatePpm': (number);
   'inboundFee': (_lnrpc_InboundFee__Output | null);
   'createMissingEdge': (boolean);
-  'scope': "global"|"chanPoint";
+  'scope'?: "global"|"chanPoint";
 }

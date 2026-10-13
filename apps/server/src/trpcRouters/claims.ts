@@ -1,38 +1,21 @@
-import { ClaimChannel, prisma } from "@repo/database";
 import { getRoutingFee } from "@repo/shared";
 import { z } from "zod";
+import { type Claim, ClaimChannel, db } from "../db";
 import { lnGrpcClient, promisifyGrpc } from "../lndClient";
 import { publicProcedure, router } from "../trpc";
 
 const claimsRouter = router({
-	getClaimsByIds: publicProcedure.input(z.array(z.string())).query(async ({ input: claimIds }) => {
-		if (claimIds.length === 0) {
-			return [];
-		}
-
-		if (claimIds.length === 1) {
-			const claim = await prisma.claims.findUnique({
-				where: { id: claimIds[0] },
-			});
-
-			if (!claim) {
-				return [];
-			}
-
-			return [claim];
-		}
-
-		const claims = await prisma.claims.findMany({
-			where: { id: { in: claimIds } },
-			orderBy: { createdAt: "desc" },
-		});
-
-		return claims;
+	getClaimsByIds: publicProcedure.input(z.array(z.string())).query(({ input: claimIds }) => {
+		return db
+			.query<Claim, [string]>(
+				"SELECT * FROM Claims WHERE id IN (SELECT value FROM json_each(?)) ORDER BY createdAt DESC",
+			)
+			.all(JSON.stringify(claimIds));
 	}),
 	createClaim: publicProcedure
 		.input(
 			z.object({
-				channel: z.nativeEnum(ClaimChannel),
+				channel: z.enum(ClaimChannel),
 				sender: z.string(),
 				receiver: z.string(),
 				message: z.string(),
@@ -52,19 +35,24 @@ const claimsRouter = router({
 				throw new Error("Error generating invoice.");
 			}
 
-			const claim = await prisma.claims.create({
-				data: {
-					paymentRequest: result.paymentRequest,
+			const now = Date.now();
+
+			return db
+				.query<Claim, (string | number | null)[]>(
+					"INSERT INTO Claims (id, paymentRequest, channel, platformSatsAmount, sender, receiver, receiverSatsAmount, message, createdAt, updatedAt) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING *",
+				)
+				.get(
+					crypto.randomUUID(),
+					result.paymentRequest,
 					channel,
 					platformSatsAmount,
 					sender,
 					receiver,
 					receiverSatsAmount,
 					message,
-				},
-			});
-
-			return claim;
+					now,
+					now,
+				);
 		}),
 });
 

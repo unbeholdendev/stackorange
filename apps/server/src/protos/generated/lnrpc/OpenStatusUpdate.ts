@@ -17,5 +17,5 @@ export interface OpenStatusUpdate__Output {
   'chanOpen'?: (_lnrpc_ChannelOpenUpdate__Output | null);
   'pendingChanId': (Buffer);
   'psbtFund'?: (_lnrpc_ReadyForPsbtFunding__Output | null);
-  'update': "chanPending"|"chanOpen"|"psbtFund";
+  'update'?: "chanPending"|"chanOpen"|"psbtFund";
 }

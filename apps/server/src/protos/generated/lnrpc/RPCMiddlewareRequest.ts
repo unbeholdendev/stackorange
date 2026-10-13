@@ -25,5 +25,5 @@ export interface RPCMiddlewareRequest__Output {
   'response'?: (_lnrpc_RPCMessage__Output | null);
   'msgId': (string);
   'regComplete'?: (boolean);
-  'interceptType': "streamAuth"|"request"|"response"|"regComplete";
+  'interceptType'?: "streamAuth"|"request"|"response"|"regComplete";
 }

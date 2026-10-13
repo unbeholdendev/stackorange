@@ -1,14 +1,16 @@
-import { ClaimStatus, prisma } from "@repo/database";
 import { getRoutingFee } from "@repo/shared";
 import { Mutex, type MutexInterface, withTimeout } from "async-mutex";
 import { Router } from "express";
 import z from "zod";
 import { PAYMENT_SUCCESS_EVENT } from "./constants";
+import { type Claim, ClaimStatus, db } from "./db";
 import { ee } from "./eventEmitter";
 import { lnGrpcClient, promisifyGrpc, routerGrpcClient } from "./lndClient";
 import type { Payment__Output } from "./protos/generated/lnrpc/Payment";
 
 const router = Router();
+
+const getClaim = db.query<Claim, [string]>("SELECT * FROM Claims WHERE id = ?");
 
 const mutexes = new Map<string, MutexInterface>();
 
@@ -24,7 +26,7 @@ router.get("/", async (req, res) => {
 
 	const release = await mutex.acquire();
 
-	const claim = await prisma.claims.findUnique({ where: { id: k1 } });
+	const claim = getClaim.get(k1);
 
 	if (!claim || claim.status !== ClaimStatus.PAID) {
 		release();
@@ -71,16 +73,17 @@ router.get("/", async (req, res) => {
 		timeoutSeconds: 15, // todo
 	});
 
-	stream.on("data", async (data: Payment__Output) => {
+	stream.on("data", (data: Payment__Output) => {
 		if (data.status === "FAILED") {
 			release();
 		}
 
 		if (data.status === "SUCCEEDED") {
-			await prisma.claims.update({
-				where: { id: k1 },
-				data: { status: ClaimStatus.CLAIMED },
-			});
+			db.run("UPDATE Claims SET status = ?, updatedAt = ? WHERE id = ?", [
+				ClaimStatus.CLAIMED,
+				Date.now(),
+				k1,
+			]);
 
 			ee.emit(PAYMENT_SUCCESS_EVENT, claim.paymentRequest);
 
@@ -96,7 +99,7 @@ router.get("/", async (req, res) => {
 });
 
 router.get("/:claimId", async (req, res) => {
-	const claim = await prisma.claims.findUnique({ where: { id: req.params.claimId } });
+	const claim = getClaim.get(req.params.claimId);
 
 	if (!claim || claim.status !== ClaimStatus.PAID) {
 		res.json({

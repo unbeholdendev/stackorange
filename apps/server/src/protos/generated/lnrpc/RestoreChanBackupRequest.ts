@@ -11,5 +11,5 @@ export interface RestoreChanBackupRequest {
 export interface RestoreChanBackupRequest__Output {
   'chanBackups'?: (_lnrpc_ChannelBackups__Output | null);
   'multiChanBackup'?: (Buffer);
-  'backup': "chanBackups"|"multiChanBackup";
+  'backup'?: "chanBackups"|"multiChanBackup";
 }

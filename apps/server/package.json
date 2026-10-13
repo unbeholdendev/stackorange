@@ -1,35 +1,28 @@
 {
 	"name": "server",
-	"version": "1.0.0",
+	"private": true,
 	"scripts": {
-		"dev": "tsx watch --conditions=development src/index.ts",
-		"build": "tsc && cp src/protos/*.proto dist/protos/"
+		"dev": "bun --watch src/index.ts",
+		"check": "tsc"
 	},
 	"dependencies": {
-		"@grpc/grpc-js": "^1.12.6",
-		"@grpc/proto-loader": "^0.7.13",
-		"@repo/database": "workspace:*",
+		"@grpc/grpc-js": "^1.14.6",
+		"@grpc/proto-loader": "^0.8.1",
 		"@repo/shared": "workspace:*",
-		"@trpc/server": "^11.0.1",
+		"@trpc/server": "^11.19.0",
 		"async-mutex": "^0.5.0",
-		"cors": "^2.8.5",
-		"dotenv": "^16.4.7",
-		"express": "^4.21.2",
-		"express-rate-limit": "^7.5.0",
-		"helmet": "^8.0.0",
-		"nodemailer": "^6.10.0",
-		"prisma": "^6.5.0",
-		"react": "^19.0.0",
-		"react-dom": "^19.0.0",
-		"zod": "^3.24.2"
+		"cors": "^2.8.6",
+		"express": "^5.3.0",
+		"express-rate-limit": "^8.7.1",
+		"helmet": "^8.3.0",
+		"nodemailer": "^10.1.0",
+		"zod": "^4.6.7"
 	},
 	"devDependencies": {
-		"@types/cors": "^2.8.17",
-		"@types/express": "^5.0.0",
-		"@types/nodemailer": "^6.4.17",
-		"tsx": "^4.19.3",
-		"typescript": "^5.8.2"
-	},
-	"files": ["dist"],
-	"packageManager": "pnpm@10.6.4"
+		"@types/bun": "^1.4.3",
+		"@types/cors": "^2.8.19",
+		"@types/express": "^5.0.6",
+		"@types/nodemailer": "^8.0.2",
+		"typescript": "^6"
+	}
 }

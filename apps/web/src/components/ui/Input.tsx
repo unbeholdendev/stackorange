@@ -8,9 +8,9 @@ export const Input = ({ className, error, ...rest }: Props) => {
 	return (
 		<>
 			<input
-				className={`-outline-offset-1 w-full rounded-lg bg-background px-3 py-1.5 outline-1 ${
+				className={`w-full rounded-lg bg-background px-3 py-1.5 outline-1 -outline-offset-1 ${
 					error ? "outline-red-400" : "outline-white-muted/50"
-				} focus:-outline-offset-2 text-sm transition-all duration-100 placeholder:text-white-muted focus:outline-2 focus:outline-orange`.concat(
+				} text-sm transition-all duration-100 placeholder:text-white-muted focus:outline-2 focus:outline-orange focus:-outline-offset-2`.concat(
 					" ",
 					className || "",
 				)}

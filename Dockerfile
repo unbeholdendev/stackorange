@@ -1,32 +1,25 @@
-FROM node:lts-alpine3.21 AS builder
-
+FROM oven/bun:1.4-alpine AS build
 WORKDIR /app
+COPY package.json bun.lock ./
+COPY apps/server/package.json apps/server/
+COPY apps/web/package.json apps/web/
+COPY packages/shared/package.json packages/shared/
+RUN bun install --frozen-lockfile
+COPY . .
+ARG UMAMI_WEBSITE_ID
+RUN bun run build
 
-RUN corepack enable
-
-COPY pnpm-lock.yaml pnpm-workspace.yaml .npmrc package.json ./
-
-COPY apps/web ./apps/web
-COPY apps/server ./apps/server
-COPY packages/database ./packages/database
-COPY packages/shared ./packages/shared
-
-RUN pnpm install --frozen-lockfile
-
-RUN pnpm --filter database generate
-RUN pnpm build
-
-RUN pnpm deploy --filter server --prod /prod/server
-
-FROM node:lts-alpine3.21
-
+FROM oven/bun:1.4-alpine
 WORKDIR /app
-
-COPY --from=builder /app/apps/web/dist ./dist-web
-COPY --from=builder /app/packages/database/prisma ./prisma
-COPY --from=builder /prod/server ./
-
+COPY package.json bun.lock ./
+COPY apps/server/package.json apps/server/
+COPY apps/web/package.json apps/web/
+COPY packages/shared/package.json packages/shared/
+RUN bun install --frozen-lockfile --production
+COPY packages/shared packages/shared
+COPY apps/server apps/server
+COPY --from=build /app/apps/web/dist apps/web/dist
+WORKDIR /app/apps/server
 ENV NODE_ENV=production
-
-# ENTRYPOINT ["tail", "-f", "/dev/null"]
-CMD ["sh", "-c", "npx prisma migrate deploy && node dist/index.js"]
+EXPOSE 3000
+CMD ["bun", "src/index.ts"]

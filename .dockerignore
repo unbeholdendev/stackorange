@@ -1,0 +1,9 @@
+.astro
+.claude
+.devcontainer
+.env
+.forgejo
+.git
+node_modules
+dist
+apps/server/db

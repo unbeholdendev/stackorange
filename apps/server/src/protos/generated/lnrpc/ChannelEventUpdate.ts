@@ -51,5 +51,5 @@ export interface ChannelEventUpdate__Output {
   'type': (_lnrpc_ChannelEventUpdate_UpdateType__Output);
   'pendingOpenChannel'?: (_lnrpc_PendingUpdate__Output | null);
   'fullyResolvedChannel'?: (_lnrpc_ChannelPoint__Output | null);
-  'channel': "openChannel"|"closedChannel"|"activeChannel"|"inactiveChannel"|"pendingOpenChannel"|"fullyResolvedChannel";
+  'channel'?: "openChannel"|"closedChannel"|"activeChannel"|"inactiveChannel"|"pendingOpenChannel"|"fullyResolvedChannel";
 }

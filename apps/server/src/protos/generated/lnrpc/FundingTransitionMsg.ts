@@ -18,5 +18,5 @@ export interface FundingTransitionMsg__Output {
   'shimCancel'?: (_lnrpc_FundingShimCancel__Output | null);
   'psbtVerify'?: (_lnrpc_FundingPsbtVerify__Output | null);
   'psbtFinalize'?: (_lnrpc_FundingPsbtFinalize__Output | null);
-  'trigger': "shimRegister"|"shimCancel"|"psbtVerify"|"psbtFinalize";
+  'trigger'?: "shimRegister"|"shimCancel"|"psbtVerify"|"psbtFinalize";
 }
