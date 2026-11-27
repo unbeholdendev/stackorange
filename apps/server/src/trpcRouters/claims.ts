@@ -1,7 +1,7 @@
 import { getRoutingFee } from "@repo/shared";
 import { z } from "zod";
 import { type Claim, ClaimChannel, db } from "../db";
-import { lnGrpcClient, promisifyGrpc } from "../lndClient";
+import { createInvoice } from "../lightning";
 import { publicProcedure, router } from "../trpc";
 
 const claimsRouter = router({
@@ -26,24 +26,19 @@ const claimsRouter = router({
 		.mutation(async ({ input }) => {
 			const { channel, platformSatsAmount, message, sender, receiver, receiverSatsAmount } = input;
 
-			const result = await promisifyGrpc(lnGrpcClient.AddInvoice.bind(lnGrpcClient), {
-				memo: "Stack orange invoice",
-				value: receiverSatsAmount + (platformSatsAmount ?? 0) + getRoutingFee(receiverSatsAmount),
-			});
-
-			if (!result) {
-				throw new Error("Error generating invoice.");
-			}
-
+			const invoice = await createInvoice(
+				receiverSatsAmount + (platformSatsAmount ?? 0) + getRoutingFee(receiverSatsAmount),
+			);
 			const now = Date.now();
 
 			return db
 				.query<Claim, (string | number | null)[]>(
-					"INSERT INTO Claims (id, paymentRequest, channel, platformSatsAmount, sender, receiver, receiverSatsAmount, message, createdAt, updatedAt) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING *",
+					"INSERT INTO Claims (id, paymentRequest, paymentHash, channel, platformSatsAmount, sender, receiver, receiverSatsAmount, message, createdAt, updatedAt) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING *",
 				)
 				.get(
 					crypto.randomUUID(),
-					result.paymentRequest,
+					invoice.paymentRequest,
+					invoice.paymentHash,
 					channel,
 					platformSatsAmount,
 					sender,

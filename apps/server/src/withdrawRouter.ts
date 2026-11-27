@@ -1,36 +1,52 @@
-import { getRoutingFee } from "@repo/shared";
-import { Mutex, type MutexInterface, withTimeout } from "async-mutex";
 import { Router } from "express";
 import z from "zod";
-import { PAYMENT_SUCCESS_EVENT } from "./constants";
+import { markClaimed, releaseWithdraw } from "./claimUpdates";
 import { type Claim, ClaimStatus, db } from "./db";
-import { ee } from "./eventEmitter";
-import { lnGrpcClient, promisifyGrpc, routerGrpcClient } from "./lndClient";
-import type { Payment__Output } from "./protos/generated/lnrpc/Payment";
+import { invoiceAmountMsat, payInvoice } from "./lightning";
 
 const router = Router();
 
 const getClaim = db.query<Claim, [string]>("SELECT * FROM Claims WHERE id = ?");
 
-const mutexes = new Map<string, MutexInterface>();
+const lockClaim = db.query<Claim, [string, number, string]>(
+	"UPDATE Claims SET withdrawKey = ?, updatedAt = ? WHERE id = ? AND status = 'PAID' AND withdrawKey IS NULL RETURNING *",
+);
+
+const RETRY_DELAYS = [10_000, 60_000, 300_000];
+
+const settleWithdraw = async (withdrawKey: string, invoice: string) => {
+	let result = await payInvoice(withdrawKey, invoice);
+
+	if (result.status === "rejected") {
+		console.log("Payment rejected: ", result.reason);
+		releaseWithdraw(withdrawKey);
+
+		return;
+	}
+
+	// Only a resend of the same id is safe here: the first request may still be executing.
+	for (const delay of RETRY_DELAYS) {
+		if (result.status !== "unknown" && result.status !== "rejected") break;
+
+		await Bun.sleep(delay);
+		result = await payInvoice(withdrawKey, invoice);
+	}
+
+	if (result.status === "succeeded") {
+		markClaimed(withdrawKey);
+	} else if (result.status === "failed") {
+		releaseWithdraw(withdrawKey);
+	} else if (result.status !== "pending") {
+		console.log(`Withdraw ${withdrawKey} unresolved; resend its payment with the same id`);
+	}
+};
 
 router.get("/", async (req, res) => {
 	const { k1, pr } = z.object({ k1: z.string(), pr: z.string() }).parse(req.query);
 
-	if (!mutexes.has(k1)) {
-		mutexes.set(k1, withTimeout(new Mutex(), 15 * 1000)); // todo
-	}
-
-	// biome-ignore lint/style/noNonNullAssertion: It is set on the line above
-	const mutex = mutexes.get(k1)!;
-
-	const release = await mutex.acquire();
-
 	const claim = getClaim.get(k1);
 
 	if (!claim || claim.status !== ClaimStatus.PAID) {
-		release();
-
 		res.json({
 			status: "ERROR",
 			reason: "Claim not found, already claimed or not paid for yet.",
@@ -39,63 +55,28 @@ router.get("/", async (req, res) => {
 		return;
 	}
 
-	const result = await promisifyGrpc(lnGrpcClient.DecodePayReq.bind(lnGrpcClient), {
-		payReq: pr,
-	});
+	const amountMsat = invoiceAmountMsat(pr);
 
-	if (!result) {
-		release();
-
+	if (amountMsat !== claim.receiverSatsAmount * 1000) {
 		res.json({
 			status: "ERROR",
-			reason: "Invalid pr.",
+			reason: `Invoice must be for ${claim.receiverSatsAmount} sats.`,
 		});
 
 		return;
 	}
 
-	if (Number(result.numSatoshis) !== claim.receiverSatsAmount) {
-		release();
+	const withdrawKey = crypto.randomUUID();
 
-		res.json({
-			status: "ERROR",
-			reason: `Claim for ${result.numSatoshis} sats doesn't match the expected claim of ${claim.receiverSatsAmount} sats.`,
-		});
+	if (!lockClaim.get(withdrawKey, Date.now(), k1)) {
+		res.json({ status: "ERROR", reason: "Claim is already being withdrawn." });
 
 		return;
 	}
 
 	res.json({ status: "OK" });
 
-	const stream = routerGrpcClient.SendPaymentV2({
-		paymentRequest: pr,
-		feeLimitSat: getRoutingFee(claim.receiverSatsAmount),
-		timeoutSeconds: 15, // todo
-	});
-
-	stream.on("data", (data: Payment__Output) => {
-		if (data.status === "FAILED") {
-			release();
-		}
-
-		if (data.status === "SUCCEEDED") {
-			db.run("UPDATE Claims SET status = ?, updatedAt = ? WHERE id = ?", [
-				ClaimStatus.CLAIMED,
-				Date.now(),
-				k1,
-			]);
-
-			ee.emit(PAYMENT_SUCCESS_EVENT, claim.paymentRequest);
-
-			release();
-		}
-	});
-
-	stream.on("error", (err) => {
-		console.log("Error happened during payment stream: ", err);
-
-		release();
-	});
+	await settleWithdraw(withdrawKey, pr);
 });
 
 router.get("/:claimId", async (req, res) => {

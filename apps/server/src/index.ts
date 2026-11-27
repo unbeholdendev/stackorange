@@ -3,9 +3,9 @@ import cors from "cors";
 import express from "express";
 import rateLimit from "express-rate-limit";
 import helmet from "helmet";
-import { subscribeInvoices } from "./subscribeInvoices";
 import { createContext } from "./trpc";
 import { appRouter } from "./trpcRouters";
+import { router as webhookRouter } from "./webhookRouter";
 import { router as withdrawRouter } from "./withdrawRouter";
 
 (async () => {
@@ -13,9 +13,11 @@ import { router as withdrawRouter } from "./withdrawRouter";
 
 	const app = express();
 
-	app.use(express.json());
-
 	app.set("trust proxy", 1);
+
+	app.use("/api/webhooks/lnurl", webhookRouter);
+
+	app.use(express.json());
 
 	app.use(
 		helmet({
@@ -42,8 +44,6 @@ import { router as withdrawRouter } from "./withdrawRouter";
 			}),
 		);
 	}
-
-	subscribeInvoices();
 
 	app.use("/api/withdraw", withdrawRouter);
 
