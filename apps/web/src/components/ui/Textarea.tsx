@@ -17,7 +17,7 @@ export const Textarea = ({ className, error, ...rest }: Props) => {
 				{...rest}
 			/>
 
-			{error && <p className="text-red-400 text-sm">{error}</p>}
+			{error && <p className="text-sm text-red-400">{error}</p>}
 		</>
 	);
 };

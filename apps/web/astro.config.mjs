@@ -1,4 +1,3 @@
-import node from "@astrojs/node";
 import react from "@astrojs/react";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "astro/config";
@@ -9,7 +8,4 @@ export default defineConfig({
 	vite: {
 		plugins: [nodePolyfills({ include: ["buffer"], globals: { process: false } }), tailwindcss()],
 	},
-	adapter: node({
-		mode: "middleware",
-	}),
 });

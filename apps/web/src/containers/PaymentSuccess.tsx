@@ -16,17 +16,17 @@ export const PaymentSuccess = ({ claim, onCancel }: Props) => {
 		<>
 			<SuccessIcon />
 
-			<p className="mb-2 text-center font-bold text-2xl">Orange pill sucessfully sent!</p>
+			<p className="mb-2 text-center text-2xl font-bold">Orange pill sucessfully sent!</p>
 
-			<p className="mb-8 text-center text-lg text-white-muted">
+			<p className="text-white-muted mb-8 text-center text-lg">
 				{claim.receiver} will receive instructions on how to claim their{" "}
 				{formatNumber(claim.receiverSatsAmount)} sats.
 			</p>
 
-			<div className="mb-8 rounded-lg border border-white-muted/50 bg-background p-2">
+			<div className="border-white-muted/50 bg-background mb-8 rounded-lg border p-2">
 				<p className="mb-2 font-bold">Claim link for unclaimed sats</p>
 
-				<p className="mb-2 text-sm text-white-muted">
+				<p className="text-white-muted mb-2 text-sm">
 					If the sats aren't claimed within the timeframe you consider reasonable, you can reclaim
 					them yourself.
 				</p>

@@ -21,7 +21,7 @@ export const PaymentInfo = ({ header, payload }: Props) => {
 					) : (
 						<Copy size={18} className="mt-0.5 mr-2" />
 					)}
-					<span className="font-bold text-sm">{isCopied ? "Copied!" : "Copy"}</span>
+					<span className="text-sm font-bold">{isCopied ? "Copied!" : "Copy"}</span>
 				</Button>
 			</div>
 
@@ -29,7 +29,7 @@ export const PaymentInfo = ({ header, payload }: Props) => {
 				<Qrcode payload={`lightning:${payload}`} />
 			</div>
 
-			<div className="break-words rounded-lg border border-white-muted/50 bg-background p-2 text-sm text-white-muted">
+			<div className="border-white-muted/50 bg-background text-white-muted rounded-lg border p-2 text-sm break-words">
 				{payload}
 			</div>
 		</>

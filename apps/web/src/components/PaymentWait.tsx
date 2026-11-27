@@ -20,7 +20,7 @@ export const PaymentWait = ({ text }: Props) => {
 				/>
 			</div>
 
-			<p className="text-center text-white-muted">{text}</p>
+			<p className="text-white-muted text-center">{text}</p>
 		</>
 	);
 };

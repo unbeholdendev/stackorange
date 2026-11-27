@@ -1,10 +1,10 @@
-import { Router } from "express";
+import { Hono } from "hono";
 import z from "zod";
 import { markClaimed, releaseWithdraw } from "./claimUpdates";
 import { type Claim, ClaimStatus, db } from "./db";
 import { invoiceAmountMsat, payInvoice } from "./lightning";
 
-const router = Router();
+const withdraw = new Hono();
 
 const getClaim = db.query<Claim, [string]>("SELECT * FROM Claims WHERE id = ?");
 
@@ -41,59 +41,51 @@ const settleWithdraw = async (withdrawKey: string, invoice: string) => {
 	}
 };
 
-router.get("/", async (req, res) => {
-	const { k1, pr } = z.object({ k1: z.string(), pr: z.string() }).parse(req.query);
+withdraw.get("/", (c) => {
+	const { k1, pr } = z.object({ k1: z.string(), pr: z.string() }).parse(c.req.query());
 
 	const claim = getClaim.get(k1);
 
 	if (!claim || claim.status !== ClaimStatus.PAID) {
-		res.json({
+		return c.json({
 			status: "ERROR",
 			reason: "Claim not found, already claimed or not paid for yet.",
 		});
-
-		return;
 	}
 
 	const amountMsat = invoiceAmountMsat(pr);
 
 	if (amountMsat !== claim.receiverSatsAmount * 1000) {
-		res.json({
+		return c.json({
 			status: "ERROR",
 			reason: `Invoice must be for ${claim.receiverSatsAmount} sats.`,
 		});
-
-		return;
 	}
 
 	const withdrawKey = crypto.randomUUID();
 
 	if (!lockClaim.get(withdrawKey, Date.now(), k1)) {
-		res.json({ status: "ERROR", reason: "Claim is already being withdrawn." });
-
-		return;
+		return c.json({ status: "ERROR", reason: "Claim is already being withdrawn." });
 	}
 
-	res.json({ status: "OK" });
+	void settleWithdraw(withdrawKey, pr);
 
-	await settleWithdraw(withdrawKey, pr);
+	return c.json({ status: "OK" });
 });
 
-router.get("/:claimId", async (req, res) => {
-	const claim = getClaim.get(req.params.claimId);
+withdraw.get("/:claimId", (c) => {
+	const claim = getClaim.get(c.req.param("claimId"));
 
 	if (!claim || claim.status !== ClaimStatus.PAID) {
-		res.json({
+		return c.json({
 			status: "ERROR",
 			reason: "Claim not found, already claimed or not paid for yet.",
 		});
-
-		return;
 	}
 
 	const receiverMilliSats = claim.receiverSatsAmount * 1000;
 
-	res.json({
+	return c.json({
 		tag: "withdrawRequest",
 		callback: "https://stackorange.com/api/withdraw",
 		k1: claim.id,
@@ -103,4 +95,4 @@ router.get("/:claimId", async (req, res) => {
 	});
 });
 
-export { router };
+export { withdraw };

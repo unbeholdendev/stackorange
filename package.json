@@ -8,11 +8,11 @@
 	"scripts": {
 		"dev": "bun run --filter '*' dev",
 		"build": "bun run --filter web build",
-		"check": "biome ci && bun run --filter '*' check",
+		"check": "biome ci --error-on-warnings && bun run --filter '*' check",
 		"format": "biome format --write",
 		"lint": "biome lint --write"
 	},
 	"devDependencies": {
-		"@biomejs/biome": "2.5.15"
+		"@biomejs/biome": "2.6.9"
 	}
 }

@@ -1,9 +1,8 @@
 import { getRoutingFee, ROUTING_FEE_PERCENT } from "@repo/shared";
-import { useSubscription } from "@trpc/tanstack-react-query";
+import { usePaymentUpdate } from "../api";
 import { PaymentInfo } from "../components/PaymentInfo";
 import { PaymentWait } from "../components/PaymentWait";
 import { Button } from "../components/ui/Button";
-import { trpc } from "../trpc";
 import type { Claim } from "../types";
 import { formatNumber } from "../utils/numbers";
 
@@ -14,15 +13,7 @@ type Props = {
 };
 
 export const Payment = ({ claim, onSuccess, onCancel }: Props) => {
-	useSubscription(
-		trpc.payments.paymentUpdate.subscriptionOptions(claim.paymentRequest, {
-			onData: (paymentRequest: string) => {
-				if (paymentRequest === claim.paymentRequest) {
-					onSuccess();
-				}
-			},
-		}),
-	);
+	usePaymentUpdate(claim.id, onSuccess);
 
 	const routingFee = getRoutingFee(claim.receiverSatsAmount);
 	const platformSatsAmount = claim.platformSatsAmount || 0;
@@ -31,14 +22,14 @@ export const Payment = ({ claim, onSuccess, onCancel }: Props) => {
 
 	return (
 		<>
-			<p className="mb-2 text-center font-bold text-2xl">Complete your payment</p>
+			<p className="mb-2 text-center text-2xl font-bold">Complete your payment</p>
 
-			<p className="mb-4 text-center text-lg text-white-muted">
+			<p className="text-white-muted mb-4 text-center text-lg">
 				Pay the lightning invoice to send {formatNumber(claim.receiverSatsAmount)} sats to{" "}
 				{claim.receiver}.
 			</p>
 
-			<div className="mb-4 flex flex-col gap-2 rounded-lg border border-white-muted/50 bg-background p-2 text-sm">
+			<div className="border-white-muted/50 bg-background mb-4 flex flex-col gap-2 rounded-lg border p-2 text-sm">
 				{claim.sender && (
 					<div className="flex justify-between">
 						<span className="text-white-muted">Sender:</span>

@@ -3,8 +3,8 @@ import { motion } from "motion/react";
 import type { Dispatch, SetStateAction } from "react";
 import { FormProvider, type SubmitHandler, useForm } from "react-hook-form";
 import useLocalStorageState from "use-local-storage-state";
+import { claimsQuery, createClaim as postClaim, queryClient } from "../../api";
 import { HISTORY_CLAIM_IDS_KEY, LAST_ACTIVE_CLAIM_ID_KEY } from "../../constants";
-import { queryClient, trpc } from "../../trpc";
 import type { ClaimChannel } from "../../types";
 import { Amount } from "./Amount";
 import { Receiver } from "./Receiver";
@@ -27,21 +27,20 @@ export const Form = ({ currentStep, setStep }: Props) => {
 	const [__, setPastClaimIds] = useLocalStorageState<string[]>(HISTORY_CLAIM_IDS_KEY);
 	const [_, setActiveClaimId] = useLocalStorageState<string>(LAST_ACTIVE_CLAIM_ID_KEY);
 
-	const { mutate: createClaim } = useMutation(
-		trpc.claims.createClaim.mutationOptions({
-			onSuccess: (claim) => {
-				if (!claim) {
-					return alert("Something went wrong");
-				}
+	const { mutate: createClaim } = useMutation({
+		mutationFn: postClaim,
+		onSuccess: (claim) => {
+			if (!claim) {
+				return alert("Something went wrong");
+			}
 
-				queryClient.setQueryData(trpc.claims.getClaimsByIds.queryKey([claim.id]), [claim]);
+			queryClient.setQueryData(claimsQuery([claim.id]).queryKey, [claim]);
 
-				setStep((step) => step + 1);
-				setActiveClaimId(claim.id);
-				setPastClaimIds((pastClaimIds) => [...(pastClaimIds || []), claim.id]);
-			},
-		}),
-	);
+			setStep((step) => step + 1);
+			setActiveClaimId(claim.id);
+			setPastClaimIds((pastClaimIds) => [...(pastClaimIds || []), claim.id]);
+		},
+	});
 
 	const methods = useForm<FormValues>({
 		defaultValues: { channel: "EMAIL" },

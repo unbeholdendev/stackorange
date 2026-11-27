@@ -37,9 +37,9 @@ export const Amount = ({ setStep, onSubmit }: Props) => {
 
 	return (
 		<>
-			<p className="mb-2 text-center font-bold text-2xl">How many sats?</p>
+			<p className="mb-2 text-center text-2xl font-bold">How many sats?</p>
 
-			<p className="mb-4 text-center text-lg text-white-muted">
+			<p className="text-white-muted mb-4 text-center text-lg">
 				Choose the amount of satoshis to send.
 			</p>
 
@@ -104,7 +104,7 @@ export const Amount = ({ setStep, onSubmit }: Props) => {
 				</div>
 			</div>
 
-			<div className="mb-4 flex items-center justify-between rounded-lg border border-white-muted/50 bg-background px-2 py-4 text-lg">
+			<div className="border-white-muted/50 bg-background mb-4 flex items-center justify-between rounded-lg border px-2 py-4 text-lg">
 				<div className="flex flex-col">
 					<span className="font-bold">Total amount:</span>
 

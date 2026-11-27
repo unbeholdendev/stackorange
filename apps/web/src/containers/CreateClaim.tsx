@@ -2,9 +2,9 @@ import { QueryClientProvider, useQuery } from "@tanstack/react-query";
 import { motion } from "motion/react";
 import { useEffect, useMemo, useState } from "react";
 import useLocalStorageState from "use-local-storage-state";
+import { claimsQuery, queryClient } from "../api";
 import { Steps } from "../components/Steps";
 import { LAST_ACTIVE_CLAIM_ID_KEY } from "../constants";
-import { queryClient, trpc } from "../trpc";
 import { Form } from "./CreateClaimForm/Form";
 import { Payment } from "./Payment";
 import { PaymentSuccess } from "./PaymentSuccess";
@@ -20,12 +20,11 @@ export const CreateClaim = () => {
 const CreateClaimComponent = () => {
 	const [activeClaimId, setActiveClaimId] = useLocalStorageState<string>(LAST_ACTIVE_CLAIM_ID_KEY);
 
-	const { data: claims = [] } = useQuery(
-		trpc.claims.getClaimsByIds.queryOptions([activeClaimId as string], {
-			enabled: !!activeClaimId,
-			refetchOnWindowFocus: true,
-		}),
-	);
+	const { data: claims = [] } = useQuery({
+		...claimsQuery([activeClaimId as string]),
+		enabled: !!activeClaimId,
+		refetchOnWindowFocus: true,
+	});
 
 	const [step, setStep] = useState(1);
 

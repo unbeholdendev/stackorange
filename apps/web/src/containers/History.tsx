@@ -2,10 +2,10 @@ import { QueryClientProvider, useQuery } from "@tanstack/react-query";
 import { motion } from "motion/react";
 import { useMemo, useState } from "react";
 import useLocalStorageState from "use-local-storage-state";
+import { claimsQuery, queryClient } from "../api";
 import { Button } from "../components/ui/Button";
 import { Link } from "../components/ui/Link";
 import { HISTORY_CLAIM_IDS_KEY } from "../constants";
-import { queryClient, trpc } from "../trpc";
 import type { Claim, ClaimStatus } from "../types";
 import { getTimeAgo } from "../utils/dates";
 import { formatNumber } from "../utils/numbers";
@@ -36,12 +36,11 @@ const HistoryComponent = () => {
 	const [filter, setFilter] = useState<Filter>("ALL");
 	const [claimIds] = useLocalStorageState<string[]>(HISTORY_CLAIM_IDS_KEY);
 
-	const { data: claims = [] } = useQuery(
-		trpc.claims.getClaimsByIds.queryOptions(claimIds as string[], {
-			enabled: !!claimIds && claimIds.length > 0,
-			refetchOnWindowFocus: true,
-		}),
-	);
+	const { data: claims = [] } = useQuery({
+		...claimsQuery(claimIds ?? []),
+		enabled: !!claimIds && claimIds.length > 0,
+		refetchOnWindowFocus: true,
+	});
 
 	const groupedClaims = useMemo(
 		() =>
@@ -67,8 +66,8 @@ const HistoryComponent = () => {
 			animate={{ opacity: 1, y: 0 }}
 			transition={{ delay: 0.5, duration: 1 }}
 		>
-			<div className="rounded-lg border border-white-muted/50 bg-white-muted/10 px-2 py-4">
-				<div className="mb-8 flex w-full rounded-lg bg-white-muted/50 p-1">
+			<div className="border-white-muted/50 bg-white-muted/10 rounded-lg border px-2 py-4">
+				<div className="bg-white-muted/50 mb-8 flex w-full rounded-lg p-1">
 					<Button
 						type="button"
 						onClick={() => setFilter("ALL")}
@@ -135,10 +134,10 @@ const HistoryComponent = () => {
 							href={`/claim?id=${claim.id}`}
 							target="_blank"
 							rel="noreferrer"
-							className="flex items-center justify-between rounded-lg border border-white-muted/50 bg-background px-2 py-4 transition-all duration-100 hover:bg-background/10"
+							className="border-white-muted/50 bg-background hover:bg-background/10 flex items-center justify-between rounded-lg border px-2 py-4 transition-all duration-100"
 						>
 							<div className="flex flex-col">
-								<span className="font-bold text-lg">{claim.receiver}</span>
+								<span className="text-lg font-bold">{claim.receiver}</span>
 
 								<div>
 									<span className="text-white-muted">{getTimeAgo(claim.createdAt)} • </span>{" "}
@@ -149,7 +148,7 @@ const HistoryComponent = () => {
 							</div>
 
 							<div className="flex flex-col items-end">
-								<span className="font-bold text-lg">
+								<span className="text-lg font-bold">
 									{formatNumber(claim.receiverSatsAmount)} sats
 								</span>
 

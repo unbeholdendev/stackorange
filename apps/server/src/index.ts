@@ -1,72 +1,67 @@
-import { createExpressMiddleware } from "@trpc/server/adapters/express";
-import cors from "cors";
-import express from "express";
-import rateLimit from "express-rate-limit";
-import helmet from "helmet";
-import { createContext } from "./trpc";
-import { appRouter } from "./trpcRouters";
-import { router as webhookRouter } from "./webhookRouter";
-import { router as withdrawRouter } from "./withdrawRouter";
+import { type Context, Hono } from "hono";
+import { getConnInfo, serveStatic } from "hono/bun";
+import { cors } from "hono/cors";
+import { secureHeaders } from "hono/secure-headers";
+import { rateLimiter } from "hono-rate-limiter";
+import { claims } from "./claims";
+import { umami } from "./umami";
+import { webhook } from "./webhook";
+import { withdraw } from "./withdraw";
 
-(async () => {
-	const isProd = process.env.NODE_ENV === "production";
+const isProd = process.env.NODE_ENV === "production";
 
-	const app = express();
+const app = new Hono();
 
-	app.set("trust proxy", 1);
+// Behind one proxy, which appends the real client last.
+const clientIp = (c: Context) =>
+	c.req.header("x-forwarded-for")?.split(",").at(-1)?.trim() || getConnInfo(c).remote.address || "";
 
-	app.use("/api/webhooks/lnurl", webhookRouter);
+app.route("/api/webhooks/lnurl", webhook);
 
-	app.use(express.json());
+app.use(
+	secureHeaders({
+		contentSecurityPolicy: {
+			defaultSrc: ["'self'"],
+			baseUri: ["'self'"],
+			fontSrc: ["'self'", "https:", "data:"],
+			formAction: ["'self'"],
+			frameAncestors: ["'self'"],
+			imgSrc: ["'self'", "data:"],
+			objectSrc: ["'none'"],
+			scriptSrcAttr: ["'none'"],
+			styleSrc: ["'self'", "https:", "'unsafe-inline'"],
+			upgradeInsecureRequests: [],
+			scriptSrc: isProd
+				? ["'self'", "'unsafe-inline'"] // astro needs 'unsafe-inline'
+				: ["'self'", "'unsafe-eval'", "'unsafe-inline'"],
+			connectSrc: ["'self'", "https://api.coingecko.com"],
+		},
+	}),
+);
 
-	app.use(
-		helmet({
-			contentSecurityPolicy: {
-				directives: {
-					scriptSrc: isProd
-						? ["'self'", "'unsafe-inline'"] // astro needs 'unsafe-inline'
-						: ["'self'", "'unsafe-eval'", "'unsafe-inline'"],
-					connectSrc: ["'self'", "https://api.coingecko.com"],
-				},
-			},
-		}),
-	);
+if (!isProd) {
+	app.use(cors());
+}
 
-	if (!isProd) {
-		app.use(cors());
-	}
+if (isProd) {
+	app.use(rateLimiter({ windowMs: 5 * 60 * 1000, limit: 100, keyGenerator: clientIp }));
+}
 
-	if (isProd) {
-		app.use(
-			rateLimit({
-				windowMs: 5 * 60 * 1000,
-				limit: 100,
-			}),
-		);
-	}
+app.route("/api/withdraw", withdraw);
 
-	app.use("/api/withdraw", withdrawRouter);
+app.route("/api/claims", claims);
+app.all("/api/*", (c) => c.json({ error: "Not found" }, 404));
 
-	app.use(
-		"/api",
-		createExpressMiddleware({
-			router: appRouter,
-			createContext,
-			allowBatching: false,
-		}),
-	);
+// A catch-all would publish Umami's login route on this domain.
+// A catch-all would publish Umami's login route on this domain.
+app.on(["GET", "POST"], "/u/:path{script\\.js|api/send}", (c) =>
+	umami(c.req.raw, c.req.param("path"), clientIp(c)),
+);
 
-	if (isProd) {
-		const { handler: webHandler } = await import(
-			// @ts-expect-error
-			"../../web/dist/server/entry.mjs"
-		);
+app.use(serveStatic({ root: "../web/dist" }));
+app.notFound((c) => c.body(null, 404));
 
-		app.use("/", express.static("../web/dist/client/"));
-		app.use(webHandler);
-	}
+// createClaim waits on two upstream requests of up to 10 seconds each.
+Bun.serve({ port: 3000, fetch: app.fetch, idleTimeout: 30 });
 
-	app.listen(3000, () => {
-		console.log("Server running on http://localhost:3000");
-	});
-})();
+console.log("Server running on http://localhost:3000");

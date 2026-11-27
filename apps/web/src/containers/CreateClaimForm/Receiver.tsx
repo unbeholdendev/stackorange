@@ -39,14 +39,14 @@ export const Receiver = ({ setStep }: Props) => {
 
 	return (
 		<>
-			<p className="mb-2 text-center font-bold text-2xl">Who's receiving sats?</p>
+			<p className="mb-2 text-center text-2xl font-bold">Who's receiving sats?</p>
 
-			<p className="mb-4 text-center text-lg text-white-muted">
+			<p className="text-white-muted mb-4 text-center text-lg">
 				Fill out the receiver details. We'll send them your message and the withdrawal link with
 				some onboarding resources.
 			</p>
 
-			<div className="mb-2 flex w-full rounded-lg bg-white-muted/50 p-1">
+			<div className="bg-white-muted/50 mb-2 flex w-full rounded-lg p-1">
 				{Object.values(CLAIM_CHANNELS).map((channel) => (
 					<Button
 						key={channel}

@@ -20,7 +20,7 @@ export const markPaid = async (paymentHash: string) => {
 
 	if (!claim) return;
 
-	ee.emit(PAYMENT_SUCCESS_EVENT, claim.paymentRequest);
+	ee.emit(PAYMENT_SUCCESS_EVENT, claim.id);
 
 	// todo: handle multiple platforms
 	await sendEmail(claim).catch((err) => console.log("Error sending email: ", err));
@@ -29,7 +29,7 @@ export const markPaid = async (paymentHash: string) => {
 export const markClaimed = (withdrawKey: string) => {
 	const claim = markClaimedQuery.get(Date.now(), withdrawKey);
 
-	if (claim) ee.emit(PAYMENT_SUCCESS_EVENT, claim.paymentRequest);
+	if (claim) ee.emit(PAYMENT_SUCCESS_EVENT, claim.id);
 };
 
 export const releaseWithdraw = (withdrawKey: string) => {

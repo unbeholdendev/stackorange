@@ -1,8 +1,3 @@
-import type { APIRoute } from "astro";
-
-export const prerender = false;
-
-// import.meta.env freezes the value into the bundle at build; this has to be read at runtime.
 const upstream = process.env.UMAMI_URL;
 
 const forward = ["content-type", "user-agent", "x-umami-cache"];
@@ -10,10 +5,8 @@ const forward = ["content-type", "user-agent", "x-umami-cache"];
 // Allowlisted, so a response header naming the origin cannot leak by being added upstream.
 const expose = ["content-type", "cache-control", "etag", "last-modified"];
 
-const proxy: APIRoute = async ({ params, request, clientAddress }) => {
-	// A catch-all would publish Umami's login route on this domain.
-	const path = params.path;
-	if (!upstream || (path !== "script.js" && path !== "api/send")) {
+export const umami = async (request: Request, path: string, ip: string) => {
+	if (!upstream) {
 		return new Response(null, { status: 404 });
 	}
 
@@ -25,8 +18,6 @@ const proxy: APIRoute = async ({ params, request, clientAddress }) => {
 
 	let body: string | undefined;
 	if (request.method === "POST") {
-		// The proxy appends the real client last; earlier entries are whatever the client sent.
-		const ip = request.headers.get("x-forwarded-for")?.split(",").at(-1)?.trim() || clientAddress;
 		const text = await request.text();
 		try {
 			const sent = JSON.parse(text);
@@ -55,6 +46,3 @@ const proxy: APIRoute = async ({ params, request, clientAddress }) => {
 	}
 	return new Response(response.body, { status: response.status, headers: out });
 };
-
-export const GET = proxy;
-export const POST = proxy;

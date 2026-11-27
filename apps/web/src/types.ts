@@ -1,6 +1,5 @@
-import type { inferOutput } from "@trpc/tanstack-react-query";
-import type { trpc } from "./trpc";
+import type { Claim } from "../../server/src/db";
 
-export type Claim = inferOutput<typeof trpc.claims.getClaimsByIds>[0];
+export type { Claim };
 export type ClaimStatus = Claim["status"];
 export type ClaimChannel = Claim["channel"];
