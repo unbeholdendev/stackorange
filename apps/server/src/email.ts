@@ -16,7 +16,7 @@ const transporter = nodemailer.createTransport({
 
 const sendEmail = async (claim: Claim) => {
 	const emailParams: MailOptions = {
-		from: `"Stack Orange" <orange-pill@mail.stackorange.com>`,
+		from: `"Stack Orange" <${process.env.SMTP_FROM}>`,
 		to: claim.receiver,
 		subject: `${claim.sender || "Someone"} sent you bitcoin!`,
 		html: `
