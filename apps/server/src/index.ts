@@ -53,7 +53,6 @@ app.route("/api/claims", claims);
 app.all("/api/*", (c) => c.json({ error: "Not found" }, 404));
 
 // A catch-all would publish Umami's login route on this domain.
-// A catch-all would publish Umami's login route on this domain.
 app.on(["GET", "POST"], "/u/:path{script\\.js|api/send}", (c) =>
 	umami(c.req.raw, c.req.param("path"), clientIp(c)),
 );

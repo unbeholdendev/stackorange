@@ -4,6 +4,8 @@ import { markClaimed, releaseWithdraw } from "./claimUpdates";
 import { type Claim, ClaimStatus, db } from "./db";
 import { invoiceAmountMsat, payInvoice } from "./lightning";
 
+const SITE_URL = process.env.SITE_URL as string;
+
 const withdraw = new Hono();
 
 const getClaim = db.query<Claim, [string]>("SELECT * FROM Claims WHERE id = ?");
@@ -87,9 +89,9 @@ withdraw.get("/:claimId", (c) => {
 
 	return c.json({
 		tag: "withdrawRequest",
-		callback: "https://stackorange.com/api/withdraw",
+		callback: `${SITE_URL}/api/withdraw`,
 		k1: claim.id,
-		defaultDescription: "Orange pill from stackorange.com",
+		defaultDescription: `Orange pill from ${new URL(SITE_URL).host}`,
 		minWithdrawable: receiverMilliSats,
 		maxWithdrawable: receiverMilliSats,
 	});

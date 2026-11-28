@@ -2,6 +2,8 @@ import nodemailer from "nodemailer";
 import type { MailOptions } from "nodemailer/lib/sendmail-transport";
 import type { Claim } from "./db";
 
+const SITE_URL = process.env.SITE_URL as string;
+
 const transporter = nodemailer.createTransport({
 	host: process.env.SMTP_HOST,
 	port: 465,
@@ -63,7 +65,7 @@ const sendEmail = async (claim: Claim) => {
 						<div style="text-align:center;padding:16px 24px 24px 24px">
 							<a
 							ses:no-track
-							href="https://stackorange.com/claim?id=${claim.id}"
+							href="${SITE_URL}/claim?id=${claim.id}"
 							style="color:#f8fafc;font-size:16px;font-weight:bold;background-color:#f7931a;border-radius:4px;display:inline-block;padding:12px 20px;text-decoration:none"
 							target="_blank"
 							><span

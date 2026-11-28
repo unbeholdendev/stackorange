@@ -6,6 +6,7 @@ import { useEffect, useMemo } from "react";
 import { claimsQuery, queryClient, usePaymentUpdate } from "../api";
 import { PaymentInfo } from "../components/PaymentInfo";
 import { PaymentWait } from "../components/PaymentWait";
+import { API_URL } from "../constants";
 import { useBitcoinExchangeRate } from "../hooks/useBitcoinExchangeRate";
 import { getBitcoinFiatValue } from "../utils/getBitcoinFiatValue";
 import { formatCurrency, formatNumber } from "../utils/numbers";
@@ -39,7 +40,7 @@ const ClaimComponent = () => {
 		if (waiting) fetchExchangeRate();
 	}, [waiting, fetchExchangeRate]);
 
-	const withdrawLink = `https://stackorange.com/api/withdraw/${id}`;
+	const withdrawLink = new URL(`${API_URL}/api/withdraw/${id}`, window.location.origin).href;
 
 	const withdrawLinkLnurl = bech32
 		.encode("lnurl", bech32.toWords(Buffer.from(withdrawLink, "utf8")), 1023)
