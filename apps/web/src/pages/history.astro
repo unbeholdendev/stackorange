@@ -1,16 +1,15 @@
 ---
-import { History as HistoryComponent } from "../containers/History";
+import { History } from "../containers/History";
 import Layout from "../layouts/Layout.astro";
 ---
 
-<Layout>
-    <h1 class="text-center font-bold text-4xl mb-2">
-        Your <span class="text-orange">orange</span> pill history
-    </h1>
+<Layout title="Your gifts · Stack Orange">
+	<div class="mx-auto max-w-2xl pt-6 sm:pt-10">
+		<h1 class="text-4xl font-bold sm:text-5xl">Your gifts</h1>
+		<p class="mt-3 mb-8 text-lg text-ink-muted">
+			Gifts sent from this browser, and whether they've been claimed.
+		</p>
 
-    <h3 class="text-center text-white-muted text-xl mb-8">
-        Track all the orange pills you've sent to friends and family
-    </h3>
-
-    <HistoryComponent client:load />
+		<History client:only="react" />
+	</div>
 </Layout>

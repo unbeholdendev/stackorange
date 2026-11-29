@@ -1,93 +1,87 @@
 import { QueryClientProvider, useQuery } from "@tanstack/react-query";
-import { motion } from "motion/react";
-import { useEffect, useMemo, useState } from "react";
+import { MotionConfig } from "motion/react";
+import { useEffect, useRef, useState } from "react";
 import useLocalStorageState from "use-local-storage-state";
 import { claimsQuery, queryClient } from "../api";
-import { Steps } from "../components/Steps";
-import { LAST_ACTIVE_CLAIM_ID_KEY } from "../constants";
-import { Form } from "./CreateClaimForm/Form";
+import { Button } from "../components/ui/Button";
+import { HISTORY_CLAIM_IDS_KEY, LAST_ACTIVE_CLAIM_ID_KEY } from "../constants";
+import type { Claim } from "../types";
+import { GiftForm } from "./GiftForm";
 import { Payment } from "./Payment";
-import { PaymentSuccess } from "./PaymentSuccess";
+import { Sent } from "./Sent";
 
-export const CreateClaim = () => {
-	return (
-		<QueryClientProvider client={queryClient}>
+export const CreateClaim = () => (
+	<QueryClientProvider client={queryClient}>
+		<MotionConfig reducedMotion="user">
 			<CreateClaimComponent />
-		</QueryClientProvider>
-	);
-};
+		</MotionConfig>
+	</QueryClientProvider>
+);
 
 const CreateClaimComponent = () => {
-	const [activeClaimId, setActiveClaimId] = useLocalStorageState<string>(LAST_ACTIVE_CLAIM_ID_KEY);
+	const [unpaidClaimId, setUnpaidClaimId, { removeItem }] =
+		useLocalStorageState<string>(LAST_ACTIVE_CLAIM_ID_KEY);
+	const [, setHistory] = useLocalStorageState<string[]>(HISTORY_CLAIM_IDS_KEY);
+	const [sentClaimId, setSentClaimId] = useState<string>();
+	const shownUnpaidId = useRef<string>(undefined);
 
-	const { data: claims = [] } = useQuery({
-		...claimsQuery([activeClaimId as string]),
-		enabled: !!activeClaimId,
-		refetchOnWindowFocus: true,
+	const {
+		data: unpaidClaim,
+		isSuccess,
+		isError,
+		isFetching,
+		refetch,
+	} = useQuery({
+		...claimsQuery(unpaidClaimId ? [unpaidClaimId] : []),
+		enabled: !!unpaidClaimId,
+		select: (claims) => claims[0],
 	});
 
-	const [step, setStep] = useState(1);
-
-	const claim = useMemo(() => claims[0], [claims]);
-
 	useEffect(() => {
-		if (!claim) {
+		if (!unpaidClaimId || !isSuccess) return;
+
+		if (unpaidClaim?.status === "AWAITING_PAYMENT") {
+			shownUnpaidId.current = unpaidClaimId;
 			return;
 		}
 
-		if (claim.status !== "AWAITING_PAYMENT") {
-			setStep(4);
+		if (unpaidClaim && shownUnpaidId.current === unpaidClaimId) setSentClaimId(unpaidClaimId);
+		removeItem();
+	}, [unpaidClaimId, isSuccess, unpaidClaim, removeItem]);
 
-			return;
-		}
-
-		setStep(3);
-	}, [claim]);
-
-	const handlePaymentSuccess = () => {
-		setStep(4);
+	const onCreated = (claim: Claim) => {
+		queryClient.setQueryData(claimsQuery([claim.id]).queryKey, [claim]);
+		setUnpaidClaimId(claim.id);
+		setHistory((ids = []) => [...ids, claim.id]);
 	};
 
-	const handlePaymentCancel = () => {
-		setActiveClaimId("");
-		setStep(1);
+	const reset = () => {
+		setSentClaimId(undefined);
+		removeItem();
 	};
 
-	return (
-		<motion.div
-			initial={{ y: 100, opacity: 0 }}
-			animate={{ y: 0, opacity: 1 }}
-			transition={{ delay: 0.5, duration: 1 }}
-		>
-			{step < 4 && <Steps currentStep={step} />}
+	if (sentClaimId) return <Sent claimId={sentClaimId} onSendAnother={reset} />;
 
-			<div className="max-w-lg overflow-hidden rounded-lg border border-[rgba(255,255,255,0.1)] bg-black p-6 shadow-2xl">
-				{(step === 1 || step === 2) && <Form currentStep={step} setStep={setStep} />}
+	if (!unpaidClaimId) return <GiftForm onCreated={onCreated} />;
 
-				{step === 3 && claim && (
-					<motion.div
-						initial={{ x: 100, opacity: 0 }}
-						animate={{ x: 0, opacity: 1 }}
-						transition={{ duration: 0.5 }}
-					>
-						<Payment
-							claim={claim}
-							onSuccess={handlePaymentSuccess}
-							onCancel={handlePaymentCancel}
-						/>
-					</motion.div>
-				)}
+	if (unpaidClaim?.status === "AWAITING_PAYMENT")
+		return <Payment claim={unpaidClaim} onUpdate={refetch} onCancel={reset} />;
 
-				{step === 4 && claim && (
-					<motion.div
-						initial={{ opacity: 0, scale: 0.5 }}
-						animate={{ opacity: 1, scale: 1 }}
-						transition={{ duration: 0.5 }}
-					>
-						<PaymentSuccess claim={claim} onCancel={handlePaymentCancel} />
-					</motion.div>
-				)}
+	if (isError)
+		return (
+			<div className="flex flex-col gap-4" role="alert">
+				<h2 className="text-2xl font-bold">We couldn't load your unpaid gift</h2>
+				<p className="text-ink-muted">
+					Its invoice may still be waiting for payment. Check your connection and try again.
+				</p>
+				<Button className="w-full" onClick={() => refetch()} disabled={isFetching}>
+					{isFetching ? "Trying again…" : "Try again"}
+				</Button>
+				<Button variant="ghost" onClick={reset}>
+					Start a new gift instead
+				</Button>
 			</div>
-		</motion.div>
-	);
+		);
+
+	return <div className="h-96" aria-busy="true" />;
 };

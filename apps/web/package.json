@@ -22,8 +22,7 @@
 		"react-dom": "^19.3.1",
 		"react-hook-form": "^7.92.0",
 		"tailwindcss": "^4.3.5",
-		"use-local-storage-state": "^20.0.0",
-		"vite-plugin-node-polyfills": "^0.28.0"
+		"use-local-storage-state": "^20.0.0"
 	},
 	"devDependencies": {
 		"@astrojs/check": "^0.9.12",

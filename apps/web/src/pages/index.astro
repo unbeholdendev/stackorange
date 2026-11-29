@@ -1,16 +1,48 @@
 ---
-import { Background } from "../components/Background";
-import { Hero } from "../components/Hero";
 import { CreateClaim } from "../containers/CreateClaim";
 import Layout from "../layouts/Layout.astro";
+
+const steps = [
+	["Pick an amount", "Pick a preset or type any number of sats."],
+	["Add your friend", "Their email, your name and a short note."],
+	["Pay the invoice", "From your Lightning wallet. We email them a link to claim."],
+];
 ---
 
-<Layout>
-	<div class="flex flex-col items-center">
-		<Hero />
+<Layout title="Stack Orange · Gift bitcoin to a friend">
+	<div class="grid items-start gap-10 pt-6 sm:pt-12 lg:grid-cols-[1fr_28rem] lg:gap-16">
+		<section class="lg:pt-10">
+			<h1 class="max-w-xl text-5xl leading-[1.02] font-bold sm:text-6xl lg:text-7xl">
+				Give a friend their first bitcoin.
+			</h1>
 
-		<Background />
+			<p class="mt-6 max-w-lg text-xl leading-relaxed text-ink-muted">
+				Send sats by email with a note. They claim them with a free wallet app. If they never do,
+				you can take them back.
+			</p>
 
-		<CreateClaim client:load />
+			<ol class="mt-12 hidden max-w-lg flex-col gap-6 lg:flex">
+				{
+					steps.map(([title, text], index) => (
+						<li class="flex gap-4">
+							<span class="tabular flex size-8 shrink-0 items-center justify-center rounded-full bg-surface text-sm font-bold">
+								{index + 1}
+							</span>
+							<div>
+								<p class="font-bold">{title}</p>
+								<p class="text-ink-muted">{text}</p>
+							</div>
+						</li>
+					))
+				}
+			</ol>
+		</section>
+
+		<section
+			aria-label="Send a gift"
+			class="rounded-panel border border-line bg-ground p-6 shadow-[0_24px_60px_-28px_rgba(20,17,15,0.25)] sm:p-8"
+		>
+			<CreateClaim client:load />
+		</section>
 	</div>
 </Layout>

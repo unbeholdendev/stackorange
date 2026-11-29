@@ -4,3 +4,6 @@ node_modules
 .astro
 dist
 apps/server/db
+**/.impeccable/mocks
+**/.impeccable/live
+**/.impeccable/questions

@@ -31,17 +31,61 @@
 }
 
 @theme {
-	--color-background: rgb(19, 22, 32);
+	--font-sans: "Satoshi", ui-sans-serif, system-ui, sans-serif;
+
+	--color-ground: #ffffff;
+	--color-surface: #f5f3f0;
+	--color-surface-strong: #ebe7e1;
+	--color-line: #e2ddd6;
+	--color-ink: #14110f;
+	--color-ink-muted: #5e5852;
 	--color-orange: #f7931a;
-	--color-white: rgb(248, 250, 252);
-	--color-white-muted: rgb(148, 163, 184);
-	--color-black: rgba(0, 0, 0, 0.4);
+	--color-orange-strong: #e8850c;
+	--color-orange-soft: #fef0dc;
+	--color-green: #0b7a4b;
+	--color-green-soft: #e2f3e9;
+	--color-red: #b42318;
+	--color-red-soft: #fdeceb;
+
+	--radius-control: 1rem;
+	--radius-panel: 1.5rem;
 }
 
-body {
-	color: var(--color-white);
-	background: var(--color-background);
-	font-family: "Satoshi", sans-serif;
+@layer base {
+	html {
+		color: var(--color-ink);
+		background: var(--color-ground);
+		font-family: var(--font-sans);
+		-webkit-font-smoothing: antialiased;
+		caret-color: var(--color-orange-strong);
+		scrollbar-color: var(--color-line) transparent;
+	}
+
+	::selection {
+		background: var(--color-orange-soft);
+		color: var(--color-ink);
+	}
+
+	:focus-visible {
+		outline: 2px solid var(--color-ink);
+		outline-offset: 3px;
+		border-radius: 0.5rem;
+	}
+
+	h1,
+	h2,
+	h3 {
+		text-wrap: balance;
+		letter-spacing: -0.03em;
+	}
+
+	a {
+		text-underline-offset: 0.2em;
+	}
+}
+
+.tabular {
+	font-variant-numeric: tabular-nums;
 }
 
 input[type="number"]::-webkit-outer-spin-button,
@@ -52,5 +96,4 @@ input[type="number"]::-webkit-inner-spin-button {
 
 input[type="number"] {
 	appearance: textfield;
-	-moz-appearance: textfield;
 }

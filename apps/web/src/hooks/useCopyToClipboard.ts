@@ -1,24 +1,17 @@
-import { useCallback, useMemo, useState } from "react";
-import { debounce } from "../utils/debounce";
+import { useEffect, useState } from "react";
 
 export const useCopyToClipboard = (payload: string) => {
-	const [copied, setCopied] = useState(false);
+	const [isCopied, setIsCopied] = useState(false);
 
-	const handleCopyToClipboard = useCallback(() => {
-		navigator.clipboard.writeText(payload).then(() => {
-			setCopied(true);
+	useEffect(() => {
+		if (!isCopied) return;
 
-			debounce(() => {
-				setCopied(false);
-			}, 3000);
-		});
-	}, [payload]);
+		const timer = setTimeout(() => setIsCopied(false), 3000);
 
-	return useMemo(
-		() => ({
-			isCopied: copied,
-			handleCopyToClipboard,
-		}),
-		[copied, handleCopyToClipboard],
-	);
+		return () => clearTimeout(timer);
+	}, [isCopied]);
+
+	const copy = () => navigator.clipboard.writeText(payload).then(() => setIsCopied(true));
+
+	return { isCopied, copy };
 };
