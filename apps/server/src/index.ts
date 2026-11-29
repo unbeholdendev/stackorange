@@ -44,7 +44,7 @@ if (!isProd) {
 }
 
 if (isProd) {
-	app.use(rateLimiter({ windowMs: 5 * 60 * 1000, limit: 100, keyGenerator: clientIp }));
+	app.use("/api/*", rateLimiter({ windowMs: 5 * 60 * 1000, limit: 100, keyGenerator: clientIp }));
 }
 
 app.route("/api/withdraw", withdraw);
